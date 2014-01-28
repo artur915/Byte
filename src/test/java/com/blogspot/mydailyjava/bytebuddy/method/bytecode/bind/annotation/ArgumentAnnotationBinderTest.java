@@ -24,7 +24,7 @@ public class ArgumentAnnotationBinderTest extends AbstractAnnotationBinderTest<A
     }
 
     @Test
-    public void testLegalBinding() throws Exception {
+    public void testLegalBindingNoRuntimeType() throws Exception {
         final int sourceIndex = 2, targetIndex = 1;
         when(assigner.assign(any(Class.class), any(Class.class), anyBoolean())).thenReturn(LegalTrivialAssignment.INSTANCE);
         when(annotation.value()).thenReturn(sourceIndex);
@@ -44,6 +44,32 @@ public class ArgumentAnnotationBinderTest extends AbstractAnnotationBinderTest<A
         verify(target, atLeast(1)).getParameterTypes();
         verify(target, atLeast(1)).getParameterAnnotations();
         verify(assigner).assign(Object.class, Void.class, false);
+        verifyNoMoreInteractions(assigner);
+    }
+
+    @Test
+    public void testLegalBindingRuntimeType() throws Exception {
+        final int sourceIndex = 2, targetIndex = 1;
+        when(assigner.assign(any(Class.class), any(Class.class), anyBoolean())).thenReturn(LegalTrivialAssignment.INSTANCE);
+        when(annotation.value()).thenReturn(sourceIndex);
+        when(source.getParameterTypes()).thenReturn(new Class<?>[]{null, null, Object.class});
+        when(source.isStatic()).thenReturn(false);
+        when(target.getParameterTypes()).thenReturn(new Class<?>[]{null, Void.class});
+        RuntimeType runtimeType = mock(RuntimeType.class);
+        doReturn(RuntimeType.class).when(runtimeType).annotationType();
+        when(target.getParameterAnnotations()).thenReturn(new Annotation[][]{{}, {runtimeType}});
+        AnnotationDrivenBinder.ArgumentBinder.IdentifiedBinding<?> identifiedBinding = Argument.Binder.INSTANCE
+                .bind(annotation, targetIndex, source, target, typeDescription, assigner);
+        assertThat(identifiedBinding.isValid(), is(true));
+        Object expectedToken = new MostSpecificTypeResolver.ParameterIndexToken(sourceIndex);
+        assertThat(identifiedBinding.getIdentificationToken(), equalTo(expectedToken));
+        assertThat(identifiedBinding.getIdentificationToken().hashCode(), equalTo(expectedToken.hashCode()));
+        verify(annotation, atLeast(1)).value();
+        verify(source, atLeast(1)).getParameterTypes();
+        verify(source, atLeast(1)).isStatic();
+        verify(target, atLeast(1)).getParameterTypes();
+        verify(target, atLeast(1)).getParameterAnnotations();
+        verify(assigner).assign(Object.class, Void.class, true);
         verifyNoMoreInteractions(assigner);
     }
 
