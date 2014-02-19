@@ -3,7 +3,7 @@ package com.blogspot.mydailyjava.bytebuddy;
 import com.blogspot.mydailyjava.bytebuddy.instrumentation.ModifierContributor;
 import org.objectweb.asm.Opcodes;
 
-public enum Visibility implements ModifierContributor {
+public enum Visibility implements ModifierContributor.ForType, ModifierContributor.ForMethod, ModifierContributor.ForField {
 
     PUBLIC(Opcodes.ACC_PUBLIC),
     PROTECTED(Opcodes.ACC_PROTECTED),
