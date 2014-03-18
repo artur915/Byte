@@ -7,19 +7,22 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Collection;
 
 import static com.blogspot.mydailyjava.bytebuddy.instrumentation.method.matcher.MethodMatchers.isDeclaredBy;
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 @RunWith(Parameterized.class)
 public class MethodDelegationTest<T extends CallTraceable>
         extends AbstractInstrumentationTest {
 
-    private static final String FOO = "foo", BAR = "bar";
+    private static final String FOO = "foo", BAR = "bar", FIELD_NAME = "qux";
 
     private static final byte BYTE_MULTIPLICATOR = 3;
     private static final short SHORT_MULTIPLICATOR = 3;
@@ -263,7 +266,7 @@ public class MethodDelegationTest<T extends CallTraceable>
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testStaticBinding() throws Exception {
+    public void testStaticMethodBinding() throws Exception {
         DynamicType.Loaded<T> loaded = instrument(sourceType, MethodDelegation.to(targetType));
         assertThat(loaded.getLoadedAuxiliaryTypes().size(), is(0));
         assertThat(loaded.getLoaded().getDeclaredMethods().length, is(1));
@@ -277,12 +280,31 @@ public class MethodDelegationTest<T extends CallTraceable>
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testInstanceBinding() throws Exception {
+    public void testStaticFieldBinding() throws Exception {
         DynamicType.Loaded<T> loaded = instrument(sourceType, MethodDelegation.to(targetType.newInstance()).filter(isDeclaredBy(targetType)));
         assertThat(loaded.getLoadedAuxiliaryTypes().size(), is(0));
         assertThat(loaded.getLoaded().getDeclaredMethods().length, is(1));
         assertThat(loaded.getLoaded().getDeclaredFields().length, is(1));
         T instance = loaded.getLoaded().newInstance();
+        assertNotEquals(sourceType, instance.getClass());
+        assertThat(instance, instanceOf(sourceType));
+        assertThat(loaded.getLoaded().getDeclaredMethod(FOO, parameterTypes).invoke(instance, arguments), (Matcher) matcher);
+        instance.assertZeroCalls();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testInstanceFieldBinding() throws Exception {
+        DynamicType.Loaded<T> loaded = instrument(sourceType, MethodDelegation.instanceField(targetType, FIELD_NAME).filter(isDeclaredBy(targetType)));
+        assertThat(loaded.getLoadedAuxiliaryTypes().size(), is(0));
+        assertThat(loaded.getLoaded().getDeclaredMethods().length, is(1));
+        assertThat(loaded.getLoaded().getDeclaredFields().length, is(1));
+        T instance = loaded.getLoaded().newInstance();
+        Field field = loaded.getLoaded().getDeclaredField(FIELD_NAME);
+        assertThat(field.getModifiers(), is(Modifier.PUBLIC));
+        assertEquals(targetType, field.getType());
+        field.setAccessible(true);
+        field.set(instance, targetType.newInstance());
         assertNotEquals(sourceType, instance.getClass());
         assertThat(instance, instanceOf(sourceType));
         assertThat(loaded.getLoaded().getDeclaredMethod(FOO, parameterTypes).invoke(instance, arguments), (Matcher) matcher);
