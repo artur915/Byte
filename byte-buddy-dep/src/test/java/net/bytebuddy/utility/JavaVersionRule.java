@@ -20,11 +20,9 @@ public class JavaVersionRule implements MethodRule {
 
     @Override
     public Statement apply(Statement base, FrameworkMethod method, Object target) {
-        if (supportsVersion || method.getAnnotation(Enforce.class) == null) {
-            return base;
-        } else {
-            return new NoOpStatement();
-        }
+        return supportsVersion || method.getAnnotation(Enforce.class) == null
+                ? base
+                : new NoOpStatement();
     }
 
     @Retention(RetentionPolicy.RUNTIME)
