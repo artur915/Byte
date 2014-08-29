@@ -22,27 +22,6 @@ public class RebaseInstrumentationTest {
 
     private static final ClassLoader BOOTSTRAP_CLASS_LOADER = null;
 
-    public static class Foo {
-
-        public String bar() {
-            return BAR;
-        }
-    }
-
-    public static class Qux {
-
-        public static String bar() {
-            return BAR;
-        }
-    }
-
-    public static class SuperInterceptor {
-
-        public static String intercept(@SuperCall Callable<String> zuper) throws Exception {
-            return FOO + zuper.call();
-        }
-    }
-
     @Test
     public void testFixedValueInstanceMethod() throws Exception {
         Class<?> dynamicType = new ByteBuddy()
@@ -101,5 +80,26 @@ public class RebaseInstrumentationTest {
         assertEquals(Object.class, dynamicType.getSuperclass());
         Method barMethod = dynamicType.getDeclaredMethod(BAR);
         assertThat((String) barMethod.invoke(STATIC_METHOD), is(FOO + BAR));
+    }
+
+    public static class Foo {
+
+        public String bar() {
+            return BAR;
+        }
+    }
+
+    public static class Qux {
+
+        public static String bar() {
+            return BAR;
+        }
+    }
+
+    public static class SuperInterceptor {
+
+        public static String intercept(@SuperCall Callable<String> zuper) throws Exception {
+            return FOO + zuper.call();
+        }
     }
 }
