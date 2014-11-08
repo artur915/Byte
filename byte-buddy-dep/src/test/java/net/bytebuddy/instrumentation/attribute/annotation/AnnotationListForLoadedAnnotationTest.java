@@ -2,7 +2,6 @@ package net.bytebuddy.instrumentation.attribute.annotation;
 
 import net.bytebuddy.instrumentation.type.TypeDescription;
 import net.bytebuddy.utility.MockitoRule;
-import net.bytebuddy.utility.ObjectPropertyAssertion;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -11,7 +10,9 @@ import org.mockito.Mock;
 
 import java.lang.annotation.Annotation;
 import java.lang.annotation.Inherited;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -36,7 +37,7 @@ public class AnnotationListForLoadedAnnotationTest {
 
     @Test
     public void testInheritedNonIgnored() throws Exception {
-        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(new Annotation[]{foo, bar})
+        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(foo, bar)
                 .inherited(Collections.<TypeDescription>emptySet());
         assertThat(annotationList.size(), is(1));
         assertThat(annotationList, hasItem((AnnotationDescription) AnnotationDescription.ForLoadedAnnotation.of(bar)));
@@ -44,30 +45,39 @@ public class AnnotationListForLoadedAnnotationTest {
 
     @Test
     public void testInheritedIgnored() throws Exception {
-        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(new Annotation[]{foo, bar})
+        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(foo, bar)
                 .inherited(Collections.singleton(new TypeDescription.ForLoadedType(Bar.class)));
         assertThat(annotationList.size(), is(0));
     }
 
     @Test
     public void testContainment() throws Exception {
-        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(new Annotation[]{foo});
+        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(foo);
         assertThat(annotationList.isAnnotationPresent(Foo.class), is(true));
         assertThat(annotationList.isAnnotationPresent(Bar.class), is(false));
     }
 
     @Test
     public void testPreparation() throws Exception {
-        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(new Annotation[]{foo});
+        AnnotationList annotationList = new AnnotationList.ForLoadedAnnotation(foo);
         assertThat(annotationList.ofType(Foo.class), is(AnnotationDescription.ForLoadedAnnotation.of(foo)));
         assertThat(annotationList.ofType(Bar.class), nullValue());
     }
 
     @Test
-    public void testObjectProperties() throws Exception {
-        ObjectPropertyAssertion.of(AnnotationList.ForLoadedAnnotation.class)
-                .apply(new AnnotationList.ForLoadedAnnotation(new Annotation[0]));
+    @SuppressWarnings("unchecked")
+    public void testMulti() throws Exception {
+        Iterator<Annotation> annotations = Arrays.<Annotation>asList(foo, bar).iterator();
+        for (AnnotationList annotationList : AnnotationList.ForLoadedAnnotation.asList(new Annotation[][]{{foo}, {bar}})) {
+            assertThat(annotationList.size(), is(1));
+            assertThat(annotationList, hasItem(AnnotationDescription.ForLoadedAnnotation.of(annotations.next())));
+        }
+    }
 
+    @Test
+    public void testSubList() throws Exception {
+        assertThat(new AnnotationList.ForLoadedAnnotation(foo, bar).subList(0, 1),
+                is((AnnotationList) new AnnotationList.ForLoadedAnnotation(foo)));
     }
 
     private static @interface Foo {
