@@ -5,6 +5,9 @@ import net.bytebuddy.description.type.TypeDescription;
 import net.bytebuddy.description.type.generic.GenericTypeDescription;
 import net.bytebuddy.test.utility.MockitoRule;
 import net.bytebuddy.test.utility.ObjectPropertyAssertion;
+import org.hamcrest.BaseMatcher;
+import org.hamcrest.Description;
+import org.hamcrest.MatcherAssert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -21,9 +24,7 @@ import static org.mockito.Mockito.when;
 
 public class MethodDescriptionTokenTest {
 
-    private static final String FOO = "foo";
-
-    private static final String BAR = "bar";
+    private static final String FOO = "foo", BAR = "bar";
 
     private static final int MODIFIERS = 42;
 
@@ -48,6 +49,106 @@ public class MethodDescriptionTokenTest {
     }
 
     @Test
+    public void testMethodEqualityHashCode() throws Exception {
+        assertThat(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode(),
+                is(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode()));
+    }
+
+    @Test
+    public void testMethodNameInequalityHashCode() throws Exception {
+        assertThat(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode(),
+                not(new MethodDescription.Token(BAR,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode()));
+    }
+
+    @Test
+    public void testReturnTypeInequalityHashCode() throws Exception {
+        assertThat(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode(),
+                not(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        second,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode()));
+    }
+
+    @Test
+    public void testParameterTypeInequalityHashCode() throws Exception {
+        assertThat(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode(),
+                not(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(secondParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode()));
+    }
+
+    @Test
+    public void testParameterTypeLengthInequalityHashCode() throws Exception {
+        assertThat(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.singletonList(firstParameter),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode(),
+                not(new MethodDescription.Token(FOO,
+                        MODIFIERS,
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        first,
+                        Collections.<ParameterDescription.Token>emptyList(),
+                        Collections.singletonList(mock(GenericTypeDescription.class)),
+                        Collections.singletonList(mock(AnnotationDescription.class)),
+                        MethodDescription.NO_DEFAULT_VALUE).hashCode()));
+    }
+
+    @Test
     public void testMethodEquality() throws Exception {
         assertThat(new MethodDescription.Token(FOO,
                         MODIFIERS,
@@ -56,7 +157,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null),
+                        MethodDescription.NO_DEFAULT_VALUE),
                 is(new MethodDescription.Token(FOO,
                         MODIFIERS,
                         Collections.singletonList(mock(GenericTypeDescription.class)),
@@ -64,7 +165,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null)));
+                        MethodDescription.NO_DEFAULT_VALUE)));
     }
 
     @Test
@@ -76,7 +177,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null),
+                        MethodDescription.NO_DEFAULT_VALUE),
                 not(new MethodDescription.Token(BAR,
                         MODIFIERS,
                         Collections.singletonList(mock(GenericTypeDescription.class)),
@@ -84,7 +185,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null)));
+                        MethodDescription.NO_DEFAULT_VALUE)));
     }
 
     @Test
@@ -96,7 +197,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null),
+                        MethodDescription.NO_DEFAULT_VALUE),
                 not(new MethodDescription.Token(FOO,
                         MODIFIERS,
                         Collections.singletonList(mock(GenericTypeDescription.class)),
@@ -104,7 +205,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null)));
+                        MethodDescription.NO_DEFAULT_VALUE)));
     }
 
     @Test
@@ -116,7 +217,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null),
+                        MethodDescription.NO_DEFAULT_VALUE),
                 not(new MethodDescription.Token(FOO,
                         MODIFIERS,
                         Collections.singletonList(mock(GenericTypeDescription.class)),
@@ -124,7 +225,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(secondParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null)));
+                        MethodDescription.NO_DEFAULT_VALUE)));
     }
 
     @Test
@@ -136,7 +237,7 @@ public class MethodDescriptionTokenTest {
                         Collections.singletonList(firstParameter),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null),
+                        MethodDescription.NO_DEFAULT_VALUE),
                 not(new MethodDescription.Token(FOO,
                         MODIFIERS,
                         Collections.singletonList(mock(GenericTypeDescription.class)),
@@ -144,7 +245,7 @@ public class MethodDescriptionTokenTest {
                         Collections.<ParameterDescription.Token>emptyList(),
                         Collections.singletonList(mock(GenericTypeDescription.class)),
                         Collections.singletonList(mock(AnnotationDescription.class)),
-                        null)));
+                        MethodDescription.NO_DEFAULT_VALUE)));
     }
 
     @Test
