@@ -1,47 +1,47 @@
 package net.bytebuddy.matcher;
 
-import net.bytebuddy.description.method.ParameterList;
-import net.bytebuddy.description.type.generic.GenericTypeList;
+import net.bytebuddy.description.method.ParameterDescription;
+import net.bytebuddy.description.type.generic.GenericTypeDescription;
 
 /**
  * An element matcher that matches a method's parameter types.
  *
  * @param <T> The type of the matched entity.
  */
-public class MethodParameterTypeMatcher<T extends ParameterList> extends ElementMatcher.Junction.AbstractBase<T> {
+public class MethodParameterTypeMatcher<T extends ParameterDescription> extends ElementMatcher.Junction.AbstractBase<T> {
 
     /**
-     * The matcher to apply to the parameter types.
+     * The matcher to apply to the type of the parameter.
      */
-    private final ElementMatcher<? super GenericTypeList> parameterMatcher;
+    private final ElementMatcher<? super GenericTypeDescription> matcher;
 
     /**
      * Creates a new matcher for a method's parameter types.
      *
-     * @param parameterMatcher The matcher to apply to the parameter types.
+     * @param matcher The matcher to apply to the type of the parameter.
      */
-    public MethodParameterTypeMatcher(ElementMatcher<? super GenericTypeList> parameterMatcher) {
-        this.parameterMatcher = parameterMatcher;
+    public MethodParameterTypeMatcher(ElementMatcher<? super GenericTypeDescription> matcher) {
+        this.matcher = matcher;
     }
 
     @Override
     public boolean matches(T target) {
-        return parameterMatcher.matches(target.asTypeList());
+        return matcher.matches(target.getType());
     }
 
     @Override
     public boolean equals(Object other) {
         return this == other || !(other == null || getClass() != other.getClass())
-                && parameterMatcher.equals(((MethodParameterTypeMatcher<?>) other).parameterMatcher);
+                && matcher.equals(((MethodParameterTypeMatcher<?>) other).matcher);
     }
 
     @Override
     public int hashCode() {
-        return parameterMatcher.hashCode();
+        return matcher.hashCode();
     }
 
     @Override
     public String toString() {
-        return "types(" + parameterMatcher + ")";
+        return "hasType(" + matcher + ")";
     }
 }
