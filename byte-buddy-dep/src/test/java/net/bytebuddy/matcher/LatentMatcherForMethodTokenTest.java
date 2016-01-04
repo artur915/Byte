@@ -22,7 +22,7 @@ public class LatentMatcherForMethodTokenTest {
     public TestRule mockitoRule = new MockitoRule(this);
 
     @Mock
-    private MethodDescription.Token methodToken, otherToken;
+    private MethodDescription.Token token, otherToken;
 
     @Mock
     private TypeDescription instrumentedType;
@@ -33,19 +33,19 @@ public class LatentMatcherForMethodTokenTest {
     @Before
     @SuppressWarnings("unchecked")
     public void setUp() throws Exception {
-        when(methodToken.accept(any(TypeDescription.Generic.Visitor.class))).thenReturn(methodToken);
+        when(token.accept(any(TypeDescription.Generic.Visitor.class))).thenReturn(token);
     }
 
     @Test
     public void testMatch() throws Exception {
-        when(methodDescription.asToken()).thenReturn(methodToken);
-        assertThat(new LatentMatcher.ForMethodToken(methodToken).resolve(instrumentedType).matches(methodDescription), is(true));
+        when(methodDescription.asToken()).thenReturn(token);
+        assertThat(new LatentMatcher.ForMethodToken(token).resolve(instrumentedType).matches(methodDescription), is(true));
     }
 
     @Test
     public void testNoMatch() throws Exception {
         when(methodDescription.asToken()).thenReturn(otherToken);
-        assertThat(new LatentMatcher.ForMethodToken(methodToken).resolve(instrumentedType).matches(methodDescription), is(false));
+        assertThat(new LatentMatcher.ForMethodToken(token).resolve(instrumentedType).matches(methodDescription), is(false));
     }
 
     @Test
