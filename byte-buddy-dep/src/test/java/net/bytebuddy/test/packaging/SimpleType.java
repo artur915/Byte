@@ -10,5 +10,4 @@ public class SimpleType {
     public String foo() {
         return FOO;
     }
-
 }
