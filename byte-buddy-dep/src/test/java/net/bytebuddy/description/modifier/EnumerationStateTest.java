@@ -22,9 +22,7 @@ public class EnumerationStateTest extends AbstractModifierContributorTest {
     public static Collection<Object[]> data() {
         return Arrays.asList(new Object[][]{
                 {EnumerationState.PLAIN, 0, true},
-                {EnumerationState.is(false), 0, true},
-                {EnumerationState.ENUMERATION, Opcodes.ACC_ENUM, false},
-                {EnumerationState.is(true), Opcodes.ACC_ENUM, false}
+                {EnumerationState.ENUMERATION, Opcodes.ACC_ENUM, false}
         });
     }
 
