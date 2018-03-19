@@ -40,8 +40,9 @@ public enum Addition implements StackManipulation {
     private final StackSize stackSize;
 
     /**
-     * Creates a new addition type.
-     * @param opcode The opcode to apply.
+     * Creates a new addition.
+     *
+     * @param opcode    The opcode to apply.
      * @param stackSize The stack size of the added primitive.
      */
     Addition(int opcode, StackSize stackSize) {
