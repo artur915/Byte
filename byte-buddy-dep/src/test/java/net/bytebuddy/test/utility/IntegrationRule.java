@@ -33,7 +33,7 @@ public class IntegrationRule implements MethodRule {
     private static class NoOpStatement extends Statement {
 
         @Override
-        public void evaluate() throws Throwable {
+        public void evaluate() {
             Logger.getLogger("net.bytebuddy").warning("Ignored test case that is only to be run on the CI server due to long runtime");
         }
     }
