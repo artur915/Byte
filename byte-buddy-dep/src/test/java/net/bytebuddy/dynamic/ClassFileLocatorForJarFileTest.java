@@ -65,14 +65,6 @@ public class ClassFileLocatorForJarFileTest {
     }
 
     @Test
-    public void testJarFileClosable() throws Exception {
-        JarFile jarFile = mock(JarFile.class);
-        Closeable classFileLocator = new ClassFileLocator.ForJarFile(jarFile);
-        classFileLocator.close();
-        verify(jarFile).close();
-    }
-
-    @Test
     public void testClassPath() throws Exception {
         ClassFileLocator classFileLocator = ClassFileLocator.ForJarFile.ofClassPath();
         try {
