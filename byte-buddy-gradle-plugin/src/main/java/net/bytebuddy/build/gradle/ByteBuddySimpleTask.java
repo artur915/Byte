@@ -17,10 +17,7 @@ package net.bytebuddy.build.gradle;
 
 import net.bytebuddy.build.Plugin;
 import net.bytebuddy.build.gradle.api.CompileClasspath;
-import org.gradle.api.tasks.InputDirectory;
-import org.gradle.api.tasks.InputFiles;
-import org.gradle.api.tasks.OutputDirectory;
-import org.gradle.api.tasks.TaskAction;
+import org.gradle.api.tasks.*;
 
 import javax.inject.Inject;
 import java.io.File;
@@ -32,12 +29,12 @@ import java.io.IOException;
 public class ByteBuddySimpleTask extends AbstractByteBuddyTask {
 
     /**
-     * The source file or folder.
+     * The source folder.
      */
     private File source;
 
     /**
-     * The target file.
+     * The target folder.
      */
     private File target;
 
@@ -55,38 +52,38 @@ public class ByteBuddySimpleTask extends AbstractByteBuddyTask {
     }
 
     /**
-     * Returns the task's source file or folder.
+     * Returns the task's source folder.
      *
-     * @return The task's source file or folder.
+     * @return The task's source folder.
      */
-    @InputDirectory
+    @InputFile
     public File getSource() {
         return source;
     }
 
     /**
-     * Sets the task's source file or folder.
+     * Sets the task's source folder.
      *
-     * @param source The task's source file or folder.
+     * @param source The task's source folder.
      */
     public void setSource(File source) {
         this.source = source;
     }
 
     /**
-     * Returns the task's target file or folder.
+     * Returns the task's target folder.
      *
-     * @return The task's target file or folder.
+     * @return The task's target folder.
      */
-    @OutputDirectory
+    @OutputFile
     public File getTarget() {
         return target;
     }
 
     /**
-     * Sets the task's target file or folder.
+     * Sets the task's target folder.
      *
-     * @param target The task's target file or folder.
+     * @param target The task's target folder.
      */
     public void setTarget(File target) {
         this.target = target;
@@ -133,13 +130,9 @@ public class ByteBuddySimpleTask extends AbstractByteBuddyTask {
      */
     @TaskAction
     public void apply() throws IOException {
-        if (getProject().delete(getProject().fileTree(getTarget()))) {
+        if (!getSource().equals(getTarget()) && getProject().delete(getProject().fileTree(getTarget()))) {
             getLogger().debug("Deleted all target files in {}", getTarget());
         }
-        doApply(getSource().isDirectory()
-                ? new Plugin.Engine.Source.ForFolder(getSource())
-                : new Plugin.Engine.Source.ForJarFile(getSource()), getTarget().isDirectory()
-                ? new Plugin.Engine.Target.ForFolder(getTarget())
-                : new Plugin.Engine.Target.ForJarFile(getTarget()));
+        doApply(new Plugin.Engine.Source.ForFolder(getSource()), new Plugin.Engine.Target.ForFolder(getTarget()));
     }
 }
