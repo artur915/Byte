@@ -20,7 +20,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * A stack manipulation that adds to numbers on the operand stack.
+ * A stack manipulation that adds two numbers on the operand stack.
  */
 public enum Addition implements StackManipulation {
 
