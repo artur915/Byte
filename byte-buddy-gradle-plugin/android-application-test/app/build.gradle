@@ -34,6 +34,7 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.5.0'
+    implementation project(":aar-byebuddy-target")
     bytebuddy project(":jar-bytebuddy-plugin")
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
