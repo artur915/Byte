@@ -22,4 +22,4 @@ jobs:
           languages: 'java'
       - name: Build project
         run: ./mvnw package -DskipTests
-      - uses: github/codeql-action/analyze@aa578102511db1f4524ed59b8cc2bae4f6e88195 # v3.27.6
+      - uses: github/codeql-action/analyze@99df26d4f13ea111d4ec1a7dddef6063f76b97e9 # v4.37.0
