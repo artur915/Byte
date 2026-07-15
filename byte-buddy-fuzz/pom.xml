@@ -23,7 +23,7 @@
     </description>
 
     <properties>
-        <version.jazzer>0.22.1</version.jazzer>
+        <version.jazzer>0.30.0</version.jazzer>
         <version.junit.jupiter>5.10.3</version.junit.jupiter>
         <version.plugin.surefire.fuzz>3.2.5</version.plugin.surefire.fuzz>
         <!-- This module is a test harness and is never deployed or measured like the published artifacts. -->
